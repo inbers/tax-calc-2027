@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>2027 월급·절세·교통비 4종 통합 계산기 | 갓생. 시작. 첫걸음.</title>
+  <meta name="description" content="2027년 4대보험·실수령액, 연말정산 월세·연금저축/IRP 세액공제, 모두의카드 정률형·정액형 환급, 자동차세 1월 연납 할인까지 한 번에 계산하는 무료 계산기." />
+  <meta name="theme-color" content="#183f74" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 월급·절세·교통비 4종 통합 계산기" />
+  <meta property="og:description" content="4대보험·실수령액 · 월세·연금 세액공제 · 모두의카드 · 자동차세 연납 — 숫자만 넣으면 바로 계산." />
+  <meta property="og:site_name" content="갓생. 시작. 첫걸음." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e4e8c'/%3E%3Crect x='14' y='12' width='36' height='40' rx='6' fill='%23ffffff'/%3E%3Crect x='20' y='18' width='24' height='9' rx='2' fill='%231e4e8c'/%3E%3Ccircle cx='23' cy='35' r='3' fill='%231e4e8c'/%3E%3Ccircle cx='32' cy='35' r='3' fill='%231e4e8c'/%3E%3Ccircle cx='41' cy='35' r='3' fill='%23d97706'/%3E%3Ccircle cx='23' cy='44' r='3' fill='%231e4e8c'/%3E%3Ccircle cx='32' cy='44' r='3' fill='%231e4e8c'/%3E%3Ccircle cx='41' cy='44' r='3' fill='%231e4e8c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="https://memo61931.tistory.com" target="_blank" rel="noopener">
+        <span class="brand-mark" aria-hidden="true">계산</span>
+        <span class="brand-text">
+          <strong>갓생 계산기</strong>
+          <small>갓생. 시작. 첫걸음.</small>
+        </span>
+      </a>
+      <a class="blog-link" href="https://memo61931.tistory.com" target="_blank" rel="noopener">블로그 가기 <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">2026.12.20 기준 · 2027년 개정 세법·제도 반영</p>
+      <h1>2027 월급·절세·교통비<br /><span>4종 통합 계산기</span></h1>
+      <p class="lede">2027년 1월에 달라지는 4대보험부터 연말정산 월세·연금 세액공제, 모두의카드 환급, 자동차세 1월 연납까지 — 숫자만 넣으면 바로 계산해 드려요.</p>
+      <ul class="hero-chips" aria-label="제공 계산기">
+        <li>① 4대보험·실수령액</li>
+        <li>② 월세·연금 세액공제</li>
+        <li>③ 모두의카드 환급</li>
+        <li>④ 자동차세·연납</li>
+      </ul>
+    </div>
+  </section>
+
+  <nav class="tabbar" aria-label="계산기 탭">
+    <div class="wrap">
+      <div class="tabs" role="tablist" aria-label="4종 통합 계산기">
+        <button class="tab" type="button" role="tab" id="tab-pay" data-tab="pay" aria-controls="panel-pay" aria-selected="true">
+          <span class="tab-num" aria-hidden="true">1</span>
+          <span class="tab-text"><strong><span class="t-long">4대보험·실수령액</span><span class="t-short">4대보험</span></strong><small>2026 vs 2027</small></span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-yearend" data-tab="yearend" aria-controls="panel-yearend" aria-selected="false" tabindex="-1">
+          <span class="tab-num" aria-hidden="true">2</span>
+          <span class="tab-text"><strong><span class="t-long">월세·연금 세액공제</span><span class="t-short">월세·연금</span></strong><small>연말정산 환급</small></span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-card" data-tab="card" aria-controls="panel-card" aria-selected="false" tabindex="-1">
+          <span class="tab-num" aria-hidden="true">3</span>
+          <span class="tab-text"><strong><span class="t-long">모두의카드</span><span class="t-short">모두의카드</span></strong><small>정률형 vs 정액형</small></span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-cartax" data-tab="cartax" aria-controls="panel-cartax" aria-selected="false" tabindex="-1">
+          <span class="tab-num" aria-hidden="true">4</span>
+          <span class="tab-text"><strong><span class="t-long">자동차세·연납</span><span class="t-short">자동차세</span></strong><small>1월 약 4.58% 할인</small></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap main">
+    <!-- ==================== ① 4대보험·실수령액 ==================== -->
+    <section class="panel" id="panel-pay" role="tabpanel" aria-labelledby="tab-pay" data-panel="pay">
+      <div class="panel-head">
+        <span class="step-badge" aria-hidden="true">①</span>
+        <div>
+          <h2>2027 4대보험·실수령액 계산기</h2>
+          <p>월급(세전)을 넣으면 2026년과 2027년의 4대보험 본인 부담과 예상 실수령액을 나란히 비교해 드려요.</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <form class="card input-card" id="pay-form" autocomplete="off" novalidate>
+          <div class="input-head">
+            <h3>내 조건 입력</h3>
+            <button type="button" class="reset-btn" id="pay-reset">초기화</button>
+          </div>
+
+          <div class="field">
+            <label for="pay-salary">세전 월급</label>
+            <div class="input-wrap">
+              <input type="text" id="pay-salary" data-num data-maxlen="9" inputmode="numeric" value="3,500,000" aria-describedby="pay-salary-hint" />
+              <span class="suffix">원</span>
+            </div>
+            <p class="hint" id="pay-salary-hint">비과세 수당을 뺀 과세 대상 월급 기준이에요.</p>
+            <div class="chips" aria-label="월급 빠른 선택">
+              <button type="button" class="chip" data-pay-preset="2500000">250만</button>
+              <button type="button" class="chip" data-pay-preset="3500000">350만</button>
+              <button type="button" class="chip" data-pay-preset="4500000">450만</button>
+              <button type="button" class="chip" data-pay-preset="5000000">500만</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="pay-dependents">부양가족 수 <small>(본인 포함)</small></label>
+              <select id="pay-dependents" class="select">
+                <option value="1" selected>1명 (본인만)</option>
+                <option value="2">2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+                <option value="5">5명</option>
+                <option value="6">6명 이상</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pay-children">자녀 수 <small>(20세 이하)</small></label>
+              <select id="pay-children" class="select">
+                <option value="0" selected>없음</option>
+                <option value="1">1명</option>
+                <option value="2">2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명 이상</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="callout info small">
+            <strong>소득세는 참고용 추정이에요.</strong> 부양가족·자녀 수만 반영한 연간 정산 기준 단순 추정(비과세·의료비·교육비·기부금 등 없음)이라 실제 급여명세서의 원천징수액과 다를 수 있어요. 자녀세액공제는 만 9세 이상(2027년 귀속분부터 만 10세 이상) 자녀에 적용돼요. 4대보험 숫자는 2027년 요율을 그대로 반영해 정확해요.
+          </div>
+        </form>
+
+        <div class="result-col" aria-live="polite">
+          <div class="hero-result">
+            <div class="hero-label">2027년 예상 월 실수령액</div>
+            <div class="hero-value" id="pay-hero-net">2,963,414원</div>
+            <div class="hero-sub" id="pay-hero-sub">2026년 2,971,677원보다 월 8,263원 적어요 (연 99,159원)</div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="k">2026년 4대보험 합계</div>
+              <div class="v" id="pay-ins-2026">340,108원</div>
+              <div class="d">본인 부담 · 월 기준</div>
+            </div>
+            <div class="stat">
+              <div class="k">2027년 4대보험 합계</div>
+              <div class="v" id="pay-ins-2027">349,815원</div>
+              <div class="d">본인 부담 · 월 기준</div>
+            </div>
+            <div class="stat highlight">
+              <div class="k">월 부담 증가</div>
+              <div class="v bad" id="pay-ins-diff">+9,707원</div>
+              <div class="d" id="pay-ins-diff-annual">연 +116,484원</div>
+            </div>
+          </div>
+
+          <div class="card result-card">
+            <h3 class="card-title">2026년 vs 2027년 4대보험 본인 부담</h3>
+            <div class="table-wrap">
+              <table class="cmp">
+                <thead>
+                  <tr><th scope="col">항목</th><th scope="col">2026년</th><th scope="col">2027년</th><th scope="col">차이</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">국민연금 <small>4.75% → 5.0%</small></th>
+                    <td id="pay-pension-26">166,250원</td>
+                    <td id="pay-pension-27">175,000원</td>
+                    <td id="pay-pension-diff" class="bad">+8,750원</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">건강보험 <small>3.595% 동결</small></th>
+                    <td id="pay-health-26">125,825원</td>
+                    <td id="pay-health-27">125,825원</td>
+                    <td id="pay-health-diff" class="zero">0원</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">장기요양 <small>건보료의 13.14% → 13.90%</small></th>
+                    <td id="pay-ltc-26">16,533원</td>
+                    <td id="pay-ltc-27">17,490원</td>
+                    <td id="pay-ltc-diff" class="bad">+957원</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">고용보험 <small>0.9%</small></th>
+                    <td id="pay-emp-26">31,500원</td>
+                    <td id="pay-emp-27">31,500원</td>
+                    <td id="pay-emp-diff" class="zero">0원</td>
+                  </tr>
+                  <tr class="total">
+                    <th scope="row">4대보험 합계</th>
+                    <td id="pay-total-26">340,108원</td>
+                    <td id="pay-total-27">349,815원</td>
+                    <td id="pay-total-diff" class="bad">+9,707원</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="card-title spaced">실수령액 비교</h3>
+            <div class="table-wrap">
+              <table class="cmp">
+                <thead>
+                  <tr><th scope="col">구분</th><th scope="col">2026년</th><th scope="col">2027년</th><th scope="col">차이</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">세전 월급</th>
+                    <td id="pay-net-gross-26">3,500,000원</td>
+                    <td id="pay-net-gross-27">3,500,000원</td>
+                    <td class="zero">0원</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">4대보험</th>
+                    <td id="pay-net-ins-26">−340,108원</td>
+                    <td id="pay-net-ins-27">−349,815원</td>
+                    <td id="pay-net-ins-diff" class="bad">+9,707원</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">추정 소득세·지방소득세</th>
+                    <td id="pay-net-tax-26">−188,215원</td>
+                    <td id="pay-net-tax-27">−186,771원</td>
+                    <td id="pay-net-tax-diff" class="good">−1,444원</td>
+                  </tr>
+                  <tr class="total">
+                    <th scope="row">예상 월 실수령액</th>
+                    <td id="pay-net-total-26">2,971,677원</td>
+                    <td id="pay-net-total-27">2,963,414원</td>
+                    <td id="pay-net-total-diff" class="bad">−8,263원</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="footnote" id="pay-cap-note">국민연금은 기준소득월액 상한 659만 원·하한 41만 원(2026.7~2027.6)을 적용했어요.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="callout warn">
+          <strong>2027년 1월부터 달라지는 것</strong>
+          <ul>
+            <li>국민연금 직장가입자 본인 부담 4.75% → <strong>5.0%</strong> (총 9.5% → 10.0%, 2033년 13%까지 매년 0.5%p 인상)</li>
+            <li>장기요양보험료율 건강보험료의 13.14% → <strong>13.90%</strong> (소득 대비 약 0.9994%)</li>
+            <li>건강보험료율 7.19%(본인 3.595%) <strong>동결</strong></li>
+            <li>고용보험 0.9% 유지 — 1.0% 인상안은 시행령 공포 전이에요. 확정되면 월 급여의 0.1%p(350만 원 기준 월 3,500원)가 더 빠져요.</li>
+          </ul>
+        </div>
+        <div class="callout info">
+          <strong>계산 기준</strong>
+          <ul>
+            <li>국민연금 = 기준소득월액(월급, 상한 659만·하한 41만) × 요율 / 건강보험 = 월급 × 3.595% / 장기요양 = 건강보험료 × 요율 / 고용보험 = 월급 × 0.9%</li>
+            <li>원 단위 반올림으로 실제 고지액과 1~2원 차이가 날 수 있어요.</li>
+            <li>추정 소득세는 2026·2027년 소득세율 구간이 같다고 보고 연간 정산 기준으로 계산했어요. 회사가 적용하는 매월 간이세액(원천징수)과는 차이가 있을 수 있어요.</li>
+          </ul>
+        </div>
+        <p class="read-more"><a href="https://memo61931.tistory.com/19" target="_blank" rel="noopener">2027년 1월 달라지는 국민연금·최저임금·복지 제도 전체 읽기 <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <!-- ==================== ② 월세·연금 세액공제 ==================== -->
+    <section class="panel" id="panel-yearend" role="tabpanel" aria-labelledby="tab-yearend" data-panel="yearend" hidden>
+      <div class="panel-head">
+        <span class="step-badge" aria-hidden="true">②</span>
+        <div>
+          <h2>연말정산 월세·연금저축/IRP 세액공제 계산기</h2>
+          <p>총급여와 월세·연금 납입액을 넣으면 2026년 귀속(2027년 초 정산)과 2027년 귀속(2027년 지급·납입분부터) 환급액을 지방소득세까지 포함해 계산해 드려요.</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <form class="card input-card" id="ye-form" autocomplete="off" novalidate>
+          <div class="input-head">
+            <h3>내 조건 입력</h3>
+            <button type="button" class="reset-btn" id="ye-reset">초기화</button>
+          </div>
+
+          <div class="field">
+            <span class="field-label">기준 연도</span>
+            <div class="segmented" role="radiogroup" aria-label="기준 연도 선택">
+              <input type="radio" name="ye-year" id="ye-year-2026" value="2026" checked />
+              <label for="ye-year-2026">2026년 귀속<small>2027년 1~2월 정산</small></label>
+              <input type="radio" name="ye-year" id="ye-year-2027" value="2027" />
+              <label for="ye-year-2027">2027년 귀속<small>2027년 지급·납입분</small></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ye-salary">연간 총급여</label>
+            <div class="input-wrap">
+              <input type="text" id="ye-salary" data-num data-maxlen="6" inputmode="numeric" value="5,000" />
+              <span class="suffix">만 원</span>
+            </div>
+            <p class="hint">5,500만 원 이하면 공제율이 높아요. 월급 기준이면 ×12로 넣어 주세요.</p>
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <label for="ye-youth" class="switch-label">청년(만 15~34세)이에요</label>
+              <p class="hint">2027년 지급분부터 총급여 8,000만 원 이하 청년은 월세 17%, 2027년 납입분부터 청년 IRP는 총급여와 무관하게 16.5%(지방세 포함) 적용</p>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="ye-youth" />
+              <span class="track" aria-hidden="true"></span>
+            </span>
+          </div>
+
+          <div class="field">
+            <label for="ye-rent">월세 <small>(월 지급액)</small></label>
+            <div class="input-wrap">
+              <input type="text" id="ye-rent" data-num data-maxlen="8" inputmode="numeric" value="900,000" />
+              <span class="suffix">원</span>
+            </div>
+            <div class="chips" aria-label="월세 빠른 선택">
+              <button type="button" class="chip" data-ye-rent="600000">60만</button>
+              <button type="button" class="chip" data-ye-rent="900000">90만</button>
+              <button type="button" class="chip" data-ye-rent="1166670">116.7만(2027 한도)</button>
+              <button type="button" class="chip" data-ye-rent="1400000">140만</button>
+            </div>
+          </div>
+
+          <div class="field-row three">
+            <div class="field">
+              <label for="ye-pension">연금저축 <small>(연)</small></label>
+              <div class="input-wrap">
+                <input type="text" id="ye-pension" data-num data-maxlen="5" inputmode="numeric" value="600" />
+                <span class="suffix">만 원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ye-irp">IRP <small>(연)</small></label>
+              <div class="input-wrap">
+                <input type="text" id="ye-irp" data-num data-maxlen="5" inputmode="numeric" value="300" />
+                <span class="suffix">만 원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ye-isa">ISA 전환 <small>(연)</small></label>
+              <div class="input-wrap">
+                <input type="text" id="ye-isa" data-num data-maxlen="5" inputmode="numeric" value="0" />
+                <span class="suffix">만 원</span>
+              </div>
+            </div>
+          </div>
+          <p class="hint">연금저축 600만 + IRP 300만 = 900만 원까지, ISA 만기 전환은 300만 원 한도로 추가 인정돼요.</p>
+        </form>
+
+        <div class="result-col" aria-live="polite">
+          <div class="hero-result teal">
+            <div class="hero-label" id="ye-hero-label">2026년 귀속 예상 환급액 (지방소득세 포함)</div>
+            <div class="hero-value" id="ye-hero-total">3,355,000원</div>
+            <div class="hero-sub" id="ye-hero-sub">국세 3,050,000원 + 지방소득세 305,000원</div>
+          </div>
+
+          <div id="ye-warn" class="callout warn" hidden></div>
+
+          <div class="card result-card">
+            <div class="credit-head">
+              <h3 class="card-title">월세 세액공제</h3>
+              <span class="pill" id="ye-rent-rate">17%</span>
+            </div>
+            <div class="rows">
+              <div class="row">
+                <span class="k">공제 대상 월세<small id="ye-rent-used-sub">연 10,800,000원 중 한도 10,000,000원 적용</small></span>
+                <span class="v" id="ye-rent-used">10,000,000원</span>
+              </div>
+              <div class="row">
+                <span class="k">적용 공제율<small id="ye-rent-rate-sub">총급여 5,500만 원 이하 17%</small></span>
+                <span class="v" id="ye-rent-rate-v">17%</span>
+              </div>
+              <div class="row">
+                <span class="k">국세 환급</span>
+                <span class="v" id="ye-rent-nat">1,700,000원</span>
+              </div>
+              <div class="row total">
+                <span class="k">지방소득세 포함 환급</span>
+                <span class="v" id="ye-rent-total">1,870,000원</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card result-card">
+            <div class="credit-head">
+              <h3 class="card-title">연금저축·IRP 세액공제</h3>
+              <span class="pill" id="ye-pen-rate">16.5%</span>
+            </div>
+            <div class="rows">
+              <div class="row">
+                <span class="k">세액공제 인정 납입액<small id="ye-pen-used-sub">연금저축 6,000,000원 + IRP 3,000,000원 + ISA 전환 0원</small></span>
+                <span class="v" id="ye-pen-used">9,000,000원</span>
+              </div>
+              <div class="row">
+                <span class="k">적용 공제율<small id="ye-pen-rate-sub">국세 15% + 지방소득세 1.5% = 16.5%</small></span>
+                <span class="v" id="ye-pen-rate-v">16.5%</span>
+              </div>
+              <div class="row">
+                <span class="k">국세 환급</span>
+                <span class="v" id="ye-pen-nat">1,350,000원</span>
+              </div>
+              <div class="row total">
+                <span class="k">지방소득세 포함 환급</span>
+                <span class="v" id="ye-pen-total">1,485,000원</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout good small" id="ye-cmp-box">
+            <strong>연도 비교:</strong> <span id="ye-cmp-text">같은 조건을 2027년 귀속으로 계산하면 3,504,600원으로 149,600원 더 받아요.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="callout info">
+          <strong>공제율 한눈에 보기</strong>
+          <ul>
+            <li><strong>월세</strong>: 2026년 귀속은 연 1,000만 원 한도·총급여 5,500만 이하 17% / 5,500만~8,000만 15%. 2027년 지급분부터 한도 <strong>1,400만 원</strong>, 총급여 8,000만 이하 청년(15~34세)은 <strong>17%</strong>.</li>
+            <li><strong>연금저축·IRP</strong>: 합계 900만 원까지 국세 15%(총급여 5,500만 이하, 지방세 포함 16.5%) / 12%(초과, 13.2%). ISA 만기 전환은 300만 원 한도 추가. 2027년 납입분부터 청년 IRP는 총급여와 무관하게 국세 15%.</li>
+            <li>환급액은 국세 세액공제액의 10%인 지방소득세를 더한 값이에요.</li>
+          </ul>
+        </div>
+        <div class="callout warn">
+          <strong>꼭 확인하세요</strong>
+          <ul>
+            <li>월세 세액공제는 무주택 세대주(또는 세대원)·전입신고·기준시가 4억 원 이하 또는 국민주택규모(85㎡) 이하 주택 등 요건을 충족해야 받을 수 있어요. 실제 공제는 <strong>결정세액 한도 내</strong>에서만 적용돼요.</li>
+            <li>2027년 청년(15~34세) 세부 나이 기준과 2027년 시행령 내용은 확정 전이에요.</li>
+            <li>이 계산기는 참고용이며, 실제 환급액은 홈택스·회사 연말정산 결과가 기준이에요.</li>
+          </ul>
+        </div>
+        <p class="read-more"><a href="https://memo61931.tistory.com/17" target="_blank" rel="noopener">월세 공제 1,400만·전세대출 공제·확정일자 총정리 읽기 <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <!-- ==================== ③ 모두의카드 ==================== -->
+    <section class="panel" id="panel-card" role="tabpanel" aria-labelledby="tab-card" data-panel="card" hidden>
+      <div class="panel-head">
+        <span class="step-badge" aria-hidden="true">③</span>
+        <div>
+          <h2>모두의카드 정률형 vs 정액형 비교 계산기</h2>
+          <p>월 교통비와 이용 횟수를 넣으면 기본형(정률)·일반형(정액)·플러스형(정액) 세 가지 환급액을 계산해 가장 유리한 방식을 알려 드려요.</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <form class="card input-card" id="mc-form" autocomplete="off" novalidate>
+          <div class="input-head">
+            <h3>내 조건 입력</h3>
+            <button type="button" class="reset-btn" id="mc-reset">초기화</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="mc-region">거주 지역</label>
+              <select id="mc-region" class="select">
+                <option value="metro" selected>수도권</option>
+                <option value="province">일반 지방권</option>
+                <option value="preferential">우대지원 지역</option>
+                <option value="special">특별지원 지역</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mc-type">이용자 유형</label>
+              <select id="mc-type" class="select">
+                <option value="general" selected>일반·청소년 (20%)</option>
+                <option value="youth">청년·2자녀·어르신 (30%)</option>
+                <option value="many">다자녀 3자녀 이상 (50%)</option>
+                <option value="low">저소득 (53.3%)</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint" id="mc-type-hint">만 35~65세 미만 · 만 13~18세 청소년</p>
+
+          <div class="field">
+            <label for="mc-total">월 교통비 총액</label>
+            <div class="input-wrap">
+              <input type="text" id="mc-total" data-num data-maxlen="8" inputmode="numeric" value="96,000" />
+              <span class="suffix">원</span>
+            </div>
+            <div class="chips" aria-label="교통비 빠른 선택">
+              <button type="button" class="chip" data-mc-total="45000">45,000원</button>
+              <button type="button" class="chip" data-mc-total="77500">77,500원</button>
+              <button type="button" class="chip" data-mc-total="96000">96,000원</button>
+              <button type="button" class="chip" data-mc-total="130000">130,000원</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="mc-rides">월 이용 횟수</label>
+              <div class="input-wrap">
+                <input type="text" id="mc-rides" data-num data-maxlen="3" inputmode="numeric" value="30" />
+                <span class="suffix">회</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="mc-peak">시차시간대 승차분</label>
+              <div class="input-wrap">
+                <input type="text" id="mc-peak" data-num data-maxlen="8" inputmode="numeric" value="0" />
+                <span class="suffix">원</span>
+              </div>
+            </div>
+          </div>
+          <div class="chips" aria-label="시차시간대 비중 빠른 선택">
+            <button type="button" class="chip" data-mc-peak-pct="0">시차 없음</button>
+            <button type="button" class="chip" data-mc-peak-pct="30">시차 30%</button>
+            <button type="button" class="chip" data-mc-peak-pct="100">시차 100%</button>
+          </div>
+          <p class="hint">승차 기준 5:30~6:30, 9~10시, 16~17시, 19~20시. 2026년 12월 이용분까지 환급률 +30%p.</p>
+
+          <div class="field">
+            <label for="mc-high">3,000원 이상 통행 금액 <small>(광역버스·GTX 등)</small></label>
+            <div class="input-wrap">
+              <input type="text" id="mc-high" data-num data-maxlen="8" inputmode="numeric" value="0" />
+              <span class="suffix">원</span>
+            </div>
+            <p class="hint">3,000원 이상 통행은 일반형(정액) 계산에서 빠져요. 기본형·플러스형에는 포함돼요.</p>
+          </div>
+        </form>
+
+        <div class="result-col" aria-live="polite">
+          <div class="hero-result blue">
+            <div class="hero-label">가장 유리한 환급액 (자동 적용)</div>
+            <div class="hero-value" id="mc-hero-amt">34,000원</div>
+            <div class="hero-sub" id="mc-hero-sub">일반형(정액)이 적용돼요 · 실질 부담 62,000원</div>
+          </div>
+
+          <div id="mc-warn" class="callout warn" hidden></div>
+
+          <div class="schemes" id="mc-schemes">
+            <div class="scheme" data-scheme="basic">
+              <span class="scheme-badge" hidden>적용</span>
+              <h4>기본형 (정률형)</h4>
+              <div class="amt" id="mc-basic-amt">19,200원</div>
+              <div class="sub" id="mc-basic-sub">이용금액 × 20%</div>
+            </div>
+            <div class="scheme win" data-scheme="general">
+              <span class="scheme-badge">적용</span>
+              <h4>일반형 (정액형)</h4>
+              <div class="amt" id="mc-general-amt">34,000원</div>
+              <div class="sub" id="mc-general-sub">96,000 − 기준 62,000</div>
+            </div>
+            <div class="scheme" data-scheme="plus">
+              <span class="scheme-badge" hidden>적용</span>
+              <h4>플러스형 (정액형)</h4>
+              <div class="amt" id="mc-plus-amt">0원</div>
+              <div class="sub" id="mc-plus-sub">96,000 − 기준 100,000</div>
+            </div>
+          </div>
+
+          <div class="card result-card">
+            <h3 class="card-title">시차시간대 비교 (기본형 기준)</h3>
+            <div class="rows">
+              <div class="row">
+                <span class="k">시차시간대 없음 (0%)</span>
+                <span class="v" id="mc-peak-none">19,200원</span>
+              </div>
+              <div class="row">
+                <span class="k">지금 입력한 시차 승차분<small id="mc-peak-now-sub">0원</small></span>
+                <span class="v" id="mc-peak-now">19,200원</span>
+              </div>
+              <div class="row">
+                <span class="k">전부 시차시간대 (100%)</span>
+                <span class="v" id="mc-peak-all">48,000원</span>
+              </div>
+            </div>
+          </div>
+
+          <details class="more">
+            <summary>지역·유형별 정액형 기준금액 전체 표 보기</summary>
+            <div class="more-body">
+              <div class="table-wrap">
+                <table class="cmp base-table" id="mc-base-table">
+                  <thead>
+                    <tr><th scope="col">지역</th><th scope="col">일반·청소년</th><th scope="col">청년·2자녀·어르신</th><th scope="col">3자녀 이상·저소득</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <p class="footnote">각 칸은 ‘일반형 / 플러스형’ 기준금액이에요. 기준금액을 넘는 만큼 돌려받아요.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="callout info">
+          <strong>계산 공식</strong>
+          <ul>
+            <li><strong>기본형(정률)</strong> = 일반 이용액 × 평소 환급률 + 시차시간대 승차분 × 시차 환급률</li>
+            <li><strong>일반형(정액)</strong> = 1회 3,000원 미만 통행 이용액 − 일반형 기준금액 (0보다 작으면 0원)</li>
+            <li><strong>플러스형(정액)</strong> = 전체 이용액 − 플러스형 기준금액 (0보다 작으면 0원)</li>
+            <li>세 가지 중 <strong>가장 큰 금액 하나가 다음 달에 자동 적용</strong>돼요. 따로 고르거나 신청할 필요가 없어요.</li>
+          </ul>
+        </div>
+        <div class="callout warn">
+          <strong>놓치면 0원이 되는 조건</strong>
+          <ul>
+            <li>세 방식 모두 <strong>월 15회 이상</strong> 이용해야 받을 수 있어요. 15회 미만이면 그 달 환급은 0원이고 이월되지 않아요(가입 첫 달만 예외).</li>
+            <li>KTX·SRT·고속·시외·공항버스, 택시, 공유모빌리티는 제외돼요. 버스(광역버스 포함), 도시·광역철도(신분당선, GTX), 공항철도는 거주 지역 밖에서 타도 포함돼요.</li>
+            <li>분실·재발급·카드 교체 시 새 카드번호를 앱 [MY &gt; 내카드]에 다시 등록해야 하고, 재등록 전 이용분은 소급되지 않아요. 가입 전 이용분도 소급되지 않아요.</li>
+            <li>경기도(광명시 포함) 거주 만 19~39세는 ‘The 경기패스’로 청년 30%·청년 기준금액이 적용돼요. 서울시 기후동행패스는 서울시민 전용이라 경기도 거주자는 해당되지 않아요.</li>
+            <li>시차시간대 환급률 인상(+30%p)은 2026년 12월 이용분까지예요. 2027년 적용 여부와 조건은 아직 공고 전이에요.</li>
+          </ul>
+        </div>
+        <p class="read-more"><a href="https://memo61931.tistory.com/11" target="_blank" rel="noopener">모두의카드 정률형 vs 정액형·청소년 확대 총정리 읽기 <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <!-- ==================== ④ 자동차세·연납 ==================== -->
+    <section class="panel" id="panel-cartax" role="tabpanel" aria-labelledby="tab-cartax" data-panel="cartax" hidden>
+      <div class="panel-head">
+        <span class="step-badge" aria-hidden="true">④</span>
+        <div>
+          <h2>자동차세·1월 연납 할인 계산기</h2>
+          <p>배기량과 차령을 넣으면 연세액, 6월·12월 고지액, 2027년 1월 연납 때 깎이는 금액(약 4.58%)까지 계산해 드려요.</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <form class="card input-card" id="ct-form" autocomplete="off" novalidate>
+          <div class="input-head">
+            <h3>내 차량 입력</h3>
+            <button type="button" class="reset-btn" id="ct-reset">초기화</button>
+          </div>
+
+          <div class="field">
+            <span class="field-label">차량 유형</span>
+            <div class="segmented" role="radiogroup" aria-label="차량 유형 선택">
+              <input type="radio" name="ct-type" id="ct-type-car" value="car" checked />
+              <label for="ct-type-car">비영업용 승용차</label>
+              <input type="radio" name="ct-type" id="ct-type-ev" value="ev" />
+              <label for="ct-type-ev">전기·수소차</label>
+            </div>
+          </div>
+
+          <div class="field" id="ct-cc-field">
+            <label for="ct-cc">배기량</label>
+            <div class="input-wrap">
+              <input type="text" id="ct-cc" data-num data-maxlen="5" inputmode="numeric" value="1,999" />
+              <span class="suffix">cc</span>
+            </div>
+            <p class="hint" id="ct-cc-hint">1,000cc 이하 80원 · 1,600cc 이하 140원 · 1,600cc 초과 200원 / cc</p>
+            <div class="chips" aria-label="배기량 빠른 선택">
+              <button type="button" class="chip" data-ct-cc="1000">1,000cc</button>
+              <button type="button" class="chip" data-ct-cc="1598">1,598cc</button>
+              <button type="button" class="chip" data-ct-cc="1999">1,999cc</button>
+              <button type="button" class="chip" data-ct-cc="2497">2,497cc</button>
+            </div>
+          </div>
+
+          <div class="field" id="ct-age-field">
+            <label for="ct-age">차령</label>
+            <select id="ct-age" class="select">
+              <option value="0" selected>0년 (신차)</option>
+              <option value="1">1년</option>
+              <option value="2">2년</option>
+              <option value="3">3년 (5% 경감)</option>
+              <option value="4">4년 (10%)</option>
+              <option value="5">5년 (15%)</option>
+              <option value="6">6년 (20%)</option>
+              <option value="7">7년 (25%)</option>
+              <option value="8">8년 (30%)</option>
+              <option value="9">9년 (35%)</option>
+              <option value="10">10년 (40%)</option>
+              <option value="11">11년 (45%)</option>
+              <option value="12">12년 이상 (50%)</option>
+            </select>
+            <p class="hint">3년차부터 매년 5%p, 최대 50%(12년차 이상) 경감돼요. 하이브리드는 엔진 배기량 기준이에요.</p>
+          </div>
+        </form>
+
+        <div class="result-col" aria-live="polite">
+          <div class="hero-result amber">
+            <div class="hero-label">2027년 1월 연납 납부액 (예상)</div>
+            <div class="hero-value" id="ct-hero-pay">495,960원</div>
+            <div class="hero-sub" id="ct-hero-sub">연세액 519,740원에서 23,780원(약 4.58%) 할인</div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="k">연세액 (자동차세+교육세)</div>
+              <div class="v" id="ct-annual">519,740원</div>
+              <div class="d">산식값 · 경감 반영</div>
+            </div>
+            <div class="stat">
+              <div class="k">6월·12월 각 고지액</div>
+              <div class="v" id="ct-half">259,870원</div>
+              <div class="d">세목별 10원 미만 절사</div>
+            </div>
+            <div class="stat highlight">
+              <div class="k">1월 연납 할인</div>
+              <div class="v good" id="ct-discount">23,780원</div>
+              <div class="d">2~12월 334일분 · 5%</div>
+            </div>
+          </div>
+
+          <div class="card result-card">
+            <h3 class="card-title">계산 내역</h3>
+            <div class="rows">
+              <div class="row"><span class="k">적용 cc당 세율<small id="ct-unit-sub">1,600cc 초과 · 200원/cc</small></span><span class="v" id="ct-unit-rate">200원</span></div>
+              <div class="row"><span class="k">자동차세 (경감 전)</span><span class="v" id="ct-base-before">399,800원</span></div>
+              <div class="row"><span class="k">차령 경감<small id="ct-reduce-sub">0년 · 0%</small></span><span class="v" id="ct-reduce">0원</span></div>
+              <div class="row"><span class="k">자동차세 (경감 후)</span><span class="v" id="ct-base-after">399,800원</span></div>
+              <div class="row"><span class="k">지방교육세 30%</span><span class="v" id="ct-edu">119,940원</span></div>
+              <div class="row"><span class="k">연세액 (산식)</span><span class="v" id="ct-annual-formula">519,740원</span></div>
+              <div class="row"><span class="k">실제 고지서 기준 연세액<small>반기 고지액 × 2 · 세목별 10원 미만 절사</small></span><span class="v" id="ct-annual-billed">519,740원</span></div>
+              <div class="row"><span class="k">1월 연납 공제<small id="ct-jan-rate-sub">2~12월 334일분 × 5% = 약 4.58%</small></span><span class="v" id="ct-jan-discount">−23,780원</span></div>
+              <div class="row total"><span class="k">2027년 1월 연납 납부액 (예상)</span><span class="v" id="ct-jan-pay">495,960원</span></div>
+            </div>
+          </div>
+
+          <div class="card result-card">
+            <h3 class="card-title">연납 시기별 할인 (늦을수록 줄어요)</h3>
+            <div class="table-wrap">
+              <table class="cmp">
+                <thead>
+                  <tr><th scope="col">시기</th><th scope="col">대상 기간</th><th scope="col">할인율</th><th scope="col">납부액(예상)</th></tr>
+                </thead>
+                <tbody id="ct-schedule-body">
+                  <tr><th scope="row">1월 연납</th><td>2~12월</td><td>약 4.58%</td><td>495,960원</td></tr>
+                  <tr><th scope="row">3월 연납</th><td>4~12월</td><td>약 3.77%</td><td>500,161원</td></tr>
+                  <tr><th scope="row">6월 연납</th><td>7~12월</td><td>약 2.52%</td><td>506,640원</td></tr>
+                  <tr><th scope="row">9월 연납</th><td>10~12월</td><td>약 1.26%</td><td>513,190원</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="callout info">
+          <strong>2027년 1월 연납 일정</strong>
+          <ul>
+            <li>신청·납부 기간은 <strong>2027년 1월 16일(토)~31일(일)</strong>, 31일이 일요일이라 기한은 <strong>2월 1일(월)</strong>이에요.</li>
+            <li>공제율은 현행 지방세법 시행령의 5%이고, 1월 연납은 2~12월 334일분에만 적용돼 334÷365×5% = <strong>약 4.58%</strong>예요. 지방교육세도 함께 줄어요.</li>
+            <li>2027년 1월 연납 공식 공고는 아직 전이에요. 1월 초 위택스 공지와 고지서 금액을 꼭 확인하세요. 작년 연납자는 1월 고지서로 내면 되고, 처음이면 위택스·이택스에서 신청해요.</li>
+          </ul>
+        </div>
+        <div class="callout warn">
+          <strong>계산 기준과 주의사항</strong>
+          <ul>
+            <li>비영업용 승용차 기준이에요. 전기·수소차는 연 10만 원 정액(지방교육세 포함 13만 원)이고 차령 경감은 없어요. 승합차·화물차·영업용 차량은 세율이 달라요.</li>
+            <li>차령 경감은 3년차부터 매년 5%p, 최대 50%(12년차 이상)예요. 1,600cc를 넘으면 cc당 세율이 140원에서 200원으로 올라 세금이 크게 늘어요.</li>
+            <li>실제 고지서는 세목별(자동차세·지방교육세) 10원 미만을 절사해 부과돼요. 예: 1,598cc 연 290,820원(산식 290,836원), 1,999cc 차령 3년 연 493,750원(산식 493,753원).</li>
+            <li>1월 연납 후 차를 팔거나 폐차하면 남은 기간 몫을 환급받을 수 있어요(이전등록일·말소등록일 기준, 위택스 환급 신청).</li>
+          </ul>
+        </div>
+        <p class="read-more"><a href="https://memo61931.tistory.com/18" target="_blank" rel="noopener">자동차세 2기분·1월 연납·카드 절약까지 총정리 읽기 <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <!-- ==================== 블로그 글 바로가기 ==================== -->
+    <section class="blog-section" aria-labelledby="blog-title">
+      <div class="section-head">
+        <h2 id="blog-title">이 계산기와 이어진 블로그 글</h2>
+        <a class="blog-link light" href="https://memo61931.tistory.com" target="_blank" rel="noopener">블로그 글 더 보기 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="blog-grid">
+        <a class="blog-card" href="https://memo61931.tistory.com/19" target="_blank" rel="noopener">
+          <span class="tag">① 4대보험·실수령액</span>
+          <h3>2027년 1월부터 국민연금 10%·최저임금 10,700원, 내 월급·복지 뭐가 달라질까</h3>
+          <p>국민연금 5.0%, 장기요양 13.90%, 최저임금·중위소득·아동수당까지 2027년 1월 변화 총정리</p>
+          <span class="go">memo61931.tistory.com/19 →</span>
+        </a>
+        <a class="blog-card" href="https://memo61931.tistory.com/17" target="_blank" rel="noopener">
+          <span class="tag">② 월세·연금 세액공제</span>
+          <h3>1월 이사·전월세 계약 전 필독! 전입신고·확정일자부터 월세 공제 170만 원·전세대출 공제까지 한 번에</h3>
+          <p>월세 세액공제 1,000만→1,400만, 전세대출 공제, 확정일자·전입신고 실전 체크</p>
+          <span class="go">memo61931.tistory.com/17 →</span>
+        </a>
+        <a class="blog-card" href="https://memo61931.tistory.com/11" target="_blank" rel="noopener">
+          <span class="tag">③ 모두의카드</span>
+          <h3>12월부터 중·고생도 환급! '모두의카드' 정률형 vs 정액형, 월 교통비 얼마면 유리할까</h3>
+          <p>청소년 확대·정률 20~53.3%·지역별 정액 기준금액·시차시간대까지 비교</p>
+          <span class="go">memo61931.tistory.com/11 →</span>
+        </a>
+        <a class="blog-card" href="https://memo61931.tistory.com/18" target="_blank" rel="noopener">
+          <span class="tag">④ 자동차세·연납</span>
+          <h3>12월 31일 자동차세 2기분, 하루 늦으면 3% 가산세! 1월 연납 4.58%·카드 절약까지 총정리</h3>
+          <p>2기분 납부 마감·채널별 마감 시간·1월 연납 4.58%·카드 무이자 할부</p>
+          <span class="go">memo61931.tistory.com/18 →</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <strong class="footer-brand">갓생 계산기</strong>
+          <p>갓생. 시작. 첫걸음. — 경제! 이것이 궁금하다!</p>
+        </div>
+        <p class="footer-meta">기준일 2026.12.20 · 2027년 개정 세법·제도 반영<br />외부 광고·추적 스크립트 없이 브라우저에서만 계산해요.</p>
+      </div>
+      <div class="disclaimer">
+        <strong>면책 안내(참고용 계산기)</strong>
+        <p>이 계산기는 2026년 12월 20일 기준 공개된 법령·고시·보도자료와 티스토리 블로그 「갓생. 시작. 첫걸음.」의 검증 글을 바탕으로 만든 참고용 도구예요. 실제 4대보험료·소득세·고지서·환급액은 개인의 소득·자산·가족 상황과 지역·기관 고시에 따라 달라질 수 있고, 법령·시행령이 바뀌면 결과가 달라질 수 있어요. 세금 신고·납부 전에는 반드시 급여명세서·위택스·홈택스·국민건강보험공단·모두의카드 공식 안내를 확인하세요.</p>
+      </div>
+      <p class="copyright">© 2026 갓생. 시작. 첫걸음. · <a href="https://memo61931.tistory.com" target="_blank" rel="noopener">memo61931.tistory.com</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/calculators.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
