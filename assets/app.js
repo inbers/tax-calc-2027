@@ -1,5 +1,5 @@
 /*!
- * 2027 월급·절세·교통비 4종 통합 계산기 — 화면 동작
+ * 2027 월급·절세·재테크 6종 통합 계산기 — 화면 동작
  * 계산 로직은 assets/calculators.js (window.TaxCalc)
  */
 (function () {
@@ -11,6 +11,10 @@
 
   var fmt = function (n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); };
   var won = function (n) { return fmt(n) + '원'; };
+  var fmt2 = function (n) {
+    var v = Number(n) || 0;
+    return v.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
   var pct = function (r) {
     var v = Math.round(r * 1000) / 10;
     return (Number.isInteger(v) ? v : v.toFixed(1)) + '%';
@@ -19,6 +23,9 @@
     var v = Math.round(r * 10000) / 100;
     if (Number.isInteger(v)) return String(v) + '%';
     return v.toFixed(2).replace(/0+$/, '').replace(/\.$/, '') + '%';
+  };
+  var rate2 = function (r) {
+    return (Math.round(r * 10000) / 100).toFixed(2) + '%';
   };
   var signed = function (n, unit) {
     var v = Math.round(Number(n) || 0);
@@ -35,6 +42,20 @@
     if (!el) return 0;
     var d = String(el.value).replace(/[^0-9]/g, '');
     return d ? Number(d) : 0;
+  }
+  function readDec(id) {
+    var el = $('#' + id);
+    if (!el) return 0;
+    var v = String(el.value).replace(/[^0-9.]/g, '');
+    var n = Number(v);
+    return isFinite(n) ? n : 0;
+  }
+  function formatDecimal(el) {
+    var raw = String(el.value).replace(/[^0-9.]/g, '');
+    var parts = raw.split('.');
+    var out = parts.shift();
+    if (parts.length) out += '.' + parts.join('').slice(0, 2);
+    if (el.value !== out) el.value = out;
   }
   function setNum(id, value) {
     var el = $('#' + id);
@@ -424,10 +445,333 @@
   }
 
   /* ============================================================
+   * ⑤ 파킹통장·CMA 실효금리 & 세후 이자
+   * ============================================================ */
+  function renderParking() {
+    var termUnitEl = $('input[name="pk-term-unit"]:checked');
+    var termUnit = termUnitEl ? termUnitEl.value : 'day';
+    var taxEl = $('#pk-tax');
+    var input = {
+      principal: readNum('pk-principal'),
+      termValue: readNum('pk-term'),
+      termUnit: termUnit,
+      baseRate: readDec('pk-base'),
+      bonusRate: readDec('pk-bonus'),
+      bonusLimit: readNum('pk-limit'),
+      cmaRate: readDec('pk-cma'),
+      cmaDaily: $('#pk-daily').checked,
+      taxRate: taxEl ? Number(taxEl.value) : 15.4
+    };
+    var r = C.calcParking(input);
+
+    $('#pk-term-suffix').textContent = termUnit === 'month' ? '개월' : '일';
+
+    // 히어로 — 가장 유리한 배치
+    $('#pk-hero-amt').textContent = won(r.winnerAfter);
+    var heroSub;
+    if (r.principal <= 0) heroSub = '예치 금액을 입력해 주세요.';
+    else if (r.termDays <= 0) heroSub = '예치 기간을 입력해 주세요.';
+    else if (r.winner === 'none') heroSub = '적용 금리가 0이라 이자가 없어요.';
+    else heroSub = r.winnerPick.label + ' · 세전 ' + won(r.winnerPick.pre) + ' · 실효 ' + rate2(r.winnerPick.eff);
+    $('#pk-hero-sub').textContent = heroSub;
+
+    // 요약 3칸
+    $('#pk-eff').textContent = rate2(r.parkingEff);
+    $('#pk-eff-sub').textContent = r.limit > 0
+      ? man(r.highAmount) + ' ' + rate2(r.highRate) + ' · 초과 ' + rate2(r.baseRate)
+      : rate2(r.baseRate) + ' (우대 한도 0원)';
+    $('#pk-park-after').textContent = won(r.parkingAfter);
+    $('#pk-park-after-sub').textContent = '세전 ' + won(r.parkingPre);
+    $('#pk-cma-after').textContent = won(r.cmaAfter);
+    $('#pk-cma-after-sub').textContent = '세전 ' + won(r.cmaPre) + ' · ' + (r.cmaDaily ? '일복리' : '단리');
+
+    // 파킹통장 구간별
+    var daysTxt = r.termUnit === 'month'
+      ? r.termValue + '개월(약 ' + r.termDays + '일)'
+      : r.termDays + '일';
+    $('#pk-park-pill').textContent = '실효 ' + rate2(r.parkingEff);
+    $('#pk-high-sub').textContent = fmt(r.highAmount) + '원 × ' + rate2(r.highRate);
+    $('#pk-low-sub').textContent = fmt(r.lowAmount) + '원 × ' + rate2(r.baseRate);
+    $('#pk-high-amt').textContent = won(r.highInterest);
+    $('#pk-low-amt').textContent = won(r.lowInterest);
+    $('#pk-pre-sub').textContent = daysTxt + ' · 단리';
+    $('#pk-park-pre').textContent = won(r.parkingPre);
+    $('#pk-tax-sub').textContent = pct2(r.taxRate) + (r.taxRate === 0 ? ' (비과세)' : '');
+    $('#pk-park-tax').textContent = (r.taxRate > 0 ? '−' : '') + won(r.parkingPre - r.parkingAfter);
+    $('#pk-park-after2').textContent = won(r.parkingAfter);
+
+    // CMA 단리 vs 일복리
+    $('#pk-cma-pill').textContent = r.cmaDaily ? '일복리 적용' : '단리 적용';
+    $('#pk-cma-simple-sub').textContent = '세전 ' + won(r.cmaSimplePre);
+    $('#pk-cma-daily-sub').textContent = '세전 ' + won(r.cmaDailyPre);
+    $('#pk-cma-simple').textContent = won(r.cmaSimpleAfter);
+    $('#pk-cma-daily').textContent = won(r.cmaDailyAfter);
+    $('#pk-cma-diff-sub').textContent = '세전 ' + signed(r.cmaCompoundPreDiff);
+    var diffEl = $('#pk-cma-diff');
+    diffEl.textContent = signed(r.cmaCompoundAfterDiff);
+    diffEl.classList.remove('good', 'bad', 'zero');
+    diffEl.classList.add(r.cmaCompoundAfterDiff > 0 ? 'good' : r.cmaCompoundAfterDiff < 0 ? 'bad' : 'zero');
+    $('#pk-cma-total-sub').textContent = (r.cmaDaily ? '일복리' : '단리') + ' 기준 · 세전 ' + won(r.cmaPre);
+    $('#pk-cma-total').textContent = won(r.cmaAfter);
+
+    // 금액별 추천 배치
+    $('#pk-pick-parking-sub').textContent = '실효 ' + rate2(r.pickParking.eff) + ' · 세전 ' + won(r.pickParking.pre);
+    $('#pk-pick-cma-sub').textContent = rate2(r.cmaRate) + ' ' + (r.cmaDaily ? '일복리' : '단리') + ' · 세전 ' + won(r.pickCma.pre);
+    var splitSub;
+    if (r.pickSplit.highAmount <= 0) splitSub = '우대 한도 0원 · 전액 CMA와 같아요';
+    else if (r.pickSplit.lowAmount <= 0) splitSub = '전액이 우대 한도 이내라 전액 파킹과 같아요';
+    else splitSub = fmt(r.pickSplit.highAmount) + '원 파킹(' + rate2(r.pickSplit.highRate) + ') + ' + fmt(r.pickSplit.lowAmount) + '원 CMA(' + rate2(r.cmaRate) + ')';
+    $('#pk-pick-split-sub').textContent = splitSub;
+    $('#pk-pick-parking').textContent = won(r.pickParking.after);
+    $('#pk-pick-cma').textContent = won(r.pickCma.after);
+    $('#pk-pick-split').textContent = won(r.pickSplit.after);
+    ['parking', 'cma', 'split'].forEach(function (key) {
+      $('#pk-pick-' + key + '-row').classList.toggle('win', r.winner === key);
+    });
+    $('#pk-pick-note').textContent = r.winner === 'none'
+      ? '예치 금액과 기간을 입력하면 세후 이자가 가장 큰 배치를 표시해요.'
+      : '세후 이자 기준 가장 큰 금액은 "' + r.winnerPick.label + '"이에요. 예금자보호가 필요하면 은행·저축은행(1인당 1억 원) 비중을, CMA는 보호 여부(종금형만 O)를 확인하세요.';
+
+    var warns = [];
+    if (r.principal <= 0) warns.push('예치 금액을 입력해 주세요.');
+    if (r.termDays <= 0) warns.push('예치 기간을 입력해 주세요.');
+    if (input.bonusRate > 0 && r.limit <= 0) warns.push('우대 한도가 0원이면 우대금리가 적용되지 않아요.');
+    if (input.bonusRate > 0 && r.principal > r.limit && r.limit > 0) warns.push('우대금리는 ' + won(r.limit) + '까지 적용되고, 초과분 ' + won(r.principal - r.limit) + '에는 기본금리 ' + rate2(r.baseRate) + '만 붙어요.');
+    if (r.principal > 100000000) warns.push('예금자보호 한도(금융회사별 1인당 1억 원)를 넘는 ' + won(r.principal - 100000000) + '이 있어요. 회사를 나눠 예치하면 회사별 1억 원까지 보호돼요.');
+    if (r.cmaDaily && r.termUnit === 'month' && r.termValue > 0) warns.push('개월 입력은 일수로 환산(1개월 ≈ 30.4일)해 계산했어요.');
+    setWarnBox($('#pk-warn'), warns);
+  }
+
+  /* ============================================================
+   * ⑥ 연차수당 · 퇴직금 · 실업급여
+   * ============================================================ */
+  function renderAnnualLeave() {
+    var modeEl = $('input[name="al-mode"]:checked');
+    var mode = modeEl ? modeEl.value : 'monthly';
+    var hourlyMode = mode === 'hourly';
+    $('#al-monthly-field').hidden = hourlyMode;
+    $('#al-hourly-fields').hidden = !hourlyMode;
+    $('#al-hourly-hint').hidden = !hourlyMode;
+
+    var r = C.calcAnnualLeave({
+      mode: mode,
+      monthlyWage: readNum('al-monthly'),
+      hourlyWage: readNum('al-hourly'),
+      dailyHours: readNum('al-hours'),
+      unusedDays: readNum('al-days')
+    });
+
+    $('#al-hero-amt').textContent = won(r.amount);
+    $('#al-hero-sub').textContent = r.unusedDays > 0 && r.daily > 0
+      ? '1일 통상임금 ' + fmt2(r.daily) + '원 × ' + r.unusedDays + '일'
+      : '월 통상임금과 미사용 연차 일수를 입력해 주세요.';
+
+    $('#al-hourly-out').textContent = won(r.hourly);
+    $('#al-hourly-out-sub').textContent = fmt2(r.hourly) + '원';
+    $('#al-daily-out').textContent = won(r.daily);
+    $('#al-daily-out-sub').textContent = fmt2(r.daily) + '원';
+    $('#al-days-out').textContent = r.unusedDays + '일';
+
+    if (hourlyMode) {
+      $('#al-wage-label').textContent = '시급 × 1일 소정근로시간';
+      $('#al-wage-out').textContent = won(r.hourlyInput) + ' × ' + r.dailyHours + '시간';
+      $('#al-hourly-formula').textContent = '입력한 시급 그대로';
+      $('#al-daily-formula').textContent = '시급 × ' + r.dailyHours + '시간';
+    } else {
+      $('#al-wage-label').textContent = '월 통상임금';
+      $('#al-wage-out').textContent = won(r.monthlyWage);
+      $('#al-hourly-formula').textContent = '월 통상임금 ÷ 209';
+      $('#al-daily-formula').textContent = '통상시급 × 8시간';
+    }
+    $('#al-hourly-row').textContent = fmt2(r.hourly) + '원';
+    $('#al-daily-row').textContent = fmt2(r.daily) + '원';
+    $('#al-days-row').textContent = r.unusedDays + '일';
+    $('#al-total').textContent = won(r.amount);
+
+    var warns = [];
+    if (hourlyMode) {
+      if (r.hourlyInput <= 0) warns.push('시급을 입력해 주세요.');
+    } else if (r.monthlyWage <= 0) {
+      warns.push('월 통상임금을 입력해 주세요.');
+    }
+    if (r.unusedDays <= 0) warns.push('미사용 연차 일수를 입력해 주세요.');
+    if (r.unusedDays > 25) warns.push('연차는 1년에 최대 25일이에요. 입력한 일수가 실제 잔여 연차인지 확인해 주세요.');
+    setWarnBox($('#al-warn'), warns);
+  }
+
+  function renderSeverance() {
+    var includeExtras = $('#sv-extras').checked;
+    $('#sv-extras-fields').hidden = !includeExtras;
+
+    var periodInput = readNum('sv-period');
+    var r = C.calcSeverance({
+      serviceDays: readNum('sv-days'),
+      wage3m: readNum('sv-wage3m'),
+      periodDays: periodInput,
+      monthlyOrdinary: readNum('sv-ordinary'),
+      includeExtras: includeExtras,
+      bonus12m: readNum('sv-bonus'),
+      prevLeavePay: readNum('sv-leavepay')
+    });
+
+    $('#sv-tenure-hint').textContent = r.serviceDays > 0
+      ? '약 ' + (Math.round(r.serviceYears * 10) / 10).toFixed(1) + '년 (365일 = 1년)' + (r.eligible ? '' : ' · 1년 미만은 지급 대상이 아니에요')
+      : '365일 = 1년';
+
+    var basisLabel = r.useOrdinary ? '통상임금' : '평균임금';
+    $('#sv-hero-amt').textContent = won(r.severance);
+    $('#sv-hero-sub').textContent = r.serviceDays > 0 && r.appliedDaily > 0
+      ? basisLabel + ' ' + fmt2(r.appliedDaily) + '원 × 30일 × ' + fmt(r.serviceDays) + '/365'
+      : '재직일수와 급여를 입력해 주세요.';
+
+    $('#sv-avg-out').textContent = won(r.avgDaily);
+    $('#sv-avg-out-sub').textContent = fmt2(r.avgDaily) + '원 · 3개월 임금 ÷ ' + r.periodDays;
+    $('#sv-ord-out').textContent = won(r.ordinaryDaily);
+    $('#sv-ord-out-sub').textContent = fmt2(r.ordinaryDaily) + '원';
+    $('#sv-applied-out').textContent = basisLabel;
+    if (Math.abs(r.ordinaryDaily - r.avgDaily) < 1e-9) $('#sv-applied-sub').textContent = '평균임금과 같아요';
+    else $('#sv-applied-sub').textContent = r.useOrdinary ? '통상임금이 더 커요' : '평균임금이 더 커요';
+
+    $('#sv-wage3m-out').textContent = won(r.wage3m);
+    $('#sv-wage3m-sub').textContent = '기본급·수당 합계' + (r.includeExtras ? ' (+ 상여·연차수당 3/12)' : '');
+    $('#sv-bonus-row').hidden = !r.includeExtras;
+    $('#sv-leavepay-row').hidden = !r.includeExtras;
+    $('#sv-bonus-sub').textContent = fmt(r.bonus12m) + '원 × 3/12';
+    $('#sv-bonus-out').textContent = won(r.bonusAdded);
+    $('#sv-leavepay-sub').textContent = fmt(r.prevLeavePay) + '원 × 3/12';
+    $('#sv-leavepay-out').textContent = won(r.leaveAdded);
+    $('#sv-totalwage-sub').textContent = '3개월 ' + r.periodDays + '일 기준';
+    $('#sv-totalwage-out').textContent = won(r.totalWage);
+    $('#sv-avg-sub').textContent = '임금총액 ÷ ' + r.periodDays + '일';
+    $('#sv-avg-row').textContent = fmt2(r.avgDaily) + '원';
+    $('#sv-ord-row').textContent = fmt2(r.ordinaryDaily) + '원';
+    $('#sv-applied-row-sub').textContent = '적용: ' + basisLabel + ' (평균 vs 통상 중 큰 금액)';
+    $('#sv-applied-row').textContent = fmt2(r.appliedDaily) + '원';
+    $('#sv-formula').textContent = fmt2(r.appliedDaily) + ' × 30 × ' + fmt(r.serviceDays) + ' ÷ 365';
+    $('#sv-total').textContent = won(r.severance);
+
+    var diffBox = $('#sv-diff-box');
+    if (r.diff > 0) {
+      diffBox.hidden = false;
+      $('#sv-diff-text').textContent = '평균임금만 쓰면 ' + won(r.severanceAvgOnly) + ' → 통상임금을 적용하면 ' + won(r.diff) + ' 더 받아요.';
+    } else {
+      diffBox.hidden = true;
+    }
+
+    var warns = [];
+    if (r.serviceDays <= 0) warns.push('재직일수를 입력해 주세요.');
+    if (r.serviceDays > 0 && !r.eligible) warns.push('계속근로 1년(365일) 미만은 퇴직금 지급 대상이 아니에요. 위 금액은 참고용이에요.');
+    if (r.wage3m <= 0) warns.push('퇴직 전 3개월 급여 합계를 입력해 주세요.');
+    if (periodInput > 92) warns.push('3개월 총일수는 89~92일 범위예요. 92일로 계산했어요.');
+    if (periodInput > 0 && periodInput < 89) warns.push('3개월 총일수는 보통 89~92일이에요. 입력값을 다시 확인해 주세요.');
+    if (r.includeExtras && (r.bonus12m > 0 || r.prevLeavePay > 0) === false) {
+      // 값이 비어 있으면 안내만 — 별도 오류 아님
+    }
+    setWarnBox($('#sv-warn'), warns);
+  }
+
+  function renderUnemployment() {
+    var yearEl = $('input[name="ue-year"]:checked');
+    var year = yearEl ? Number(yearEl.value) : 2026;
+    var age = readNum('ue-age');
+    $('#ue-scenario-field').hidden = year !== 2027;
+
+    var r = C.calcUnemployment({
+      year: year,
+      monthlyAvg: readNum('ue-salary'),
+      age: age,
+      tenure: $('#ue-tenure').value,
+      upperScenario: $('#ue-upper').value
+    });
+
+    $('#ue-hero-total').textContent = won(r.total);
+    $('#ue-hero-sub').textContent = r.total > 0
+      ? '1일 ' + won(r.daily) + ' × ' + r.benefitDays + '일'
+      : '퇴직 전 3개월 월평균 급여를 입력해 주세요.';
+
+    $('#ue-daily-out').textContent = won(r.daily);
+    var dailyTag = '기초일액의 60%';
+    if (r.daily > 0 && r.dailyByFloor) dailyTag = '하한 적용';
+    else if (r.daily > 0 && r.dailyByCeil) dailyTag = '상한 적용';
+    $('#ue-daily-out-sub').textContent = dailyTag;
+    $('#ue-days-out').textContent = r.benefitDays + '일';
+    $('#ue-days-out-sub').textContent = (r.senior ? '50세 이상' : '50세 미만') + ' · ' + r.tenureLabel;
+    $('#ue-base-out').textContent = won(r.baseCapped);
+    var baseTag = '평균·통상 중 큰 금액';
+    if (r.monthlyAvg > 0) {
+      if (r.baseCapApplied) baseTag = '상한 적용 · ' + (r.usedOrdinary ? '통상임금 기준' : '평균임금 기준');
+      else baseTag = (r.usedOrdinary ? '통상임금 기준' : '평균임금 기준');
+    }
+    $('#ue-base-out-sub').textContent = baseTag;
+
+    $('#ue-salary-out').textContent = won(r.monthlyAvg);
+    $('#ue-avg-row').textContent = fmt2(r.avgDaily) + '원';
+    $('#ue-ord-row').textContent = fmt2(r.ordinaryDaily) + '원';
+    $('#ue-base-sub').textContent = '평균·통상 중 큰 금액, 상한 ' + fmt(r.baseCap) + '원';
+    $('#ue-base-row').textContent = fmt2(r.baseCapped) + '원' + (r.baseCapApplied ? ' (상한)' : '');
+    $('#ue-daily-sub').textContent = '기초일액 × 60% · ' + fmt(r.lower) + '~' + fmt(r.effectiveUpper) + '원';
+    $('#ue-daily-row').textContent = won(r.daily);
+    $('#ue-days-subrow').textContent = (r.senior ? '50세 이상' : '50세 미만') + ' · ' + r.tenureLabel;
+    $('#ue-days-row').textContent = r.benefitDays + '일';
+    $('#ue-total').textContent = won(r.total);
+
+    var diffBox = $('#ue-diff-box');
+    if (r.daily > 0 && r.diffTotal > 0) {
+      diffBox.hidden = false;
+      $('#ue-diff-text').textContent = '평균임금만 쓰면 1일 ' + won(r.avgOnlyDaily) + ' → ' + r.benefitDays + '일 동안 ' + won(r.diffTotal) + ' 적게 잡아요.';
+    } else {
+      diffBox.hidden = true;
+    }
+
+    var yb = $('#ue-year-box');
+    if (year === 2026) {
+      yb.innerHTML = '<strong>2026년 이직 기준:</strong> 하한 66,048원(최저임금 10,320원 × 8시간 × 80%) · 상한 68,100원(기초일액 상한 113,500원 × 60%).';
+    } else if (r.scenario === 'plan') {
+      yb.innerHTML = '<strong>2027년 정부안 가정:</strong> 하한 68,480원 확정 · 상한은 하한의 103% 연동안(약 70,534원)을 적용했어요. 시행령이 공포되지 않아 확정된 금액이 아니에요.';
+    } else {
+      yb.innerHTML = '<strong>2027년 이직:</strong> 최저임금 10,700원으로 하한 68,480원은 확정됐지만 상한은 시행령 개정 대기 중이에요. 현행 시행령(68,100원)이 유지되면 하한이 380원 더 높아 하루 8시간 근무자는 68,480원이 적용돼요.';
+    }
+
+    var warns = [];
+    if (r.monthlyAvg <= 0) warns.push('퇴직 전 3개월 월평균 급여를 입력해 주세요.');
+    if (age <= 0) warns.push('만 나이를 입력해 주세요. 50세 이상이면 소정급여일수가 늘어나요.');
+    if (r.tenureKey === 'lt1') warns.push('피보험단위기간 180일 이상이어야 받을 수 있어요. 주 5일제는 약 8개월(월 25~26일)이 걸려요.');
+    if (r.monthlyAvg > 0 && r.dailyByFloor) warns.push('기초일액의 60%가 하한보다 낮아 하한 ' + won(r.lower) + '을 적용했어요.');
+    else if (r.monthlyAvg > 0 && r.dailyByCeil) warns.push('기초일액의 60%가 상한에 걸려 ' + won(r.effectiveUpper) + '을 적용했어요.');
+    setWarnBox($('#ue-warn'), warns);
+  }
+
+  function renderLeaveAll() {
+    renderAnnualLeave();
+    renderSeverance();
+    renderUnemployment();
+  }
+
+  /* ============================================================
    * 탭 · 공통 이벤트
    * ============================================================ */
-  var TABS = ['pay', 'yearend', 'card', 'cartax'];
-  var RENDER = { pay: renderPay, yearend: renderYearend, card: renderModucard, cartax: renderCartax };
+  var TABS = ['pay', 'yearend', 'card', 'cartax', 'parking', 'leave'];
+  var RENDER = {
+    pay: renderPay, yearend: renderYearend, card: renderModucard, cartax: renderCartax,
+    parking: renderParking, leave: renderLeaveAll
+  };
+  var SUBTABS = ['annual', 'severance', 'unemp'];
+  var SUB_RENDER = { annual: renderAnnualLeave, severance: renderSeverance, unemp: renderUnemployment };
+
+  function activateSub(name, opts) {
+    opts = opts || {};
+    if (SUBTABS.indexOf(name) === -1) name = 'annual';
+    $$('.subtab').forEach(function (st) {
+      var on = st.getAttribute('data-subtab') === name;
+      st.setAttribute('aria-selected', on ? 'true' : 'false');
+      st.tabIndex = on ? 0 : -1;
+      if (on && opts.focus) st.focus();
+    });
+    $$('.subpanel').forEach(function (sp) {
+      sp.hidden = sp.getAttribute('data-subpanel') !== name;
+    });
+    if (SUB_RENDER[name]) SUB_RENDER[name]();
+  }
 
   function activateTab(name, opts) {
     opts = opts || {};
@@ -452,6 +796,8 @@
     renderYearend();
     renderModucard();
     renderCartax();
+    renderParking();
+    renderLeaveAll();
   }
 
   function resetForm(formId) {
@@ -494,13 +840,31 @@
       });
     });
 
-    // 숫자 입력
+    // 숫자 입력 (정수는 콤마 서식, 소수는 소수점 유지)
     $$('input[data-num]').forEach(function (el) {
       el.addEventListener('input', function () {
-        formatCaret(el);
+        if (el.hasAttribute('data-dec')) formatDecimal(el);
+        else formatCaret(el);
         renderAll();
       });
       el.addEventListener('focus', function () { el.select(); });
+    });
+
+    // 서브탭(연차수당·퇴직금·실업급여)
+    $$('.subtab').forEach(function (st) {
+      st.addEventListener('click', function () {
+        activateSub(st.getAttribute('data-subtab'));
+      });
+      st.addEventListener('keydown', function (e) {
+        var idx = SUBTABS.indexOf(st.getAttribute('data-subtab'));
+        var next = null;
+        if (e.key === 'ArrowRight') next = SUBTABS[(idx + 1) % SUBTABS.length];
+        else if (e.key === 'ArrowLeft') next = SUBTABS[(idx - 1 + SUBTABS.length) % SUBTABS.length];
+        if (next) {
+          e.preventDefault();
+          activateSub(next, { focus: true });
+        }
+      });
     });
 
     // 각 탭 입력 변경
@@ -515,6 +879,19 @@
     });
     $$('input[name="ct-type"], #ct-age').forEach(function (el) {
       el.addEventListener('change', renderCartax);
+    });
+
+    // ⑤ 파킹통장·CMA 입력 변경
+    $$('input[name="pk-term-unit"], #pk-tax, #pk-daily').forEach(function (el) {
+      el.addEventListener('change', renderParking);
+    });
+    // ⑥ 연차·퇴직금·실업급여 입력 변경
+    $$('input[name="al-mode"]').forEach(function (el) {
+      el.addEventListener('change', renderAnnualLeave);
+    });
+    $('#sv-extras').addEventListener('change', renderSeverance);
+    $$('input[name="ue-year"], #ue-tenure, #ue-upper').forEach(function (el) {
+      el.addEventListener('change', renderUnemployment);
     });
 
     // 빠른 선택 칩
@@ -538,12 +915,25 @@
     $$('[data-ct-cc]').forEach(function (b) {
       b.addEventListener('click', function () { setNum('ct-cc', Number(b.getAttribute('data-ct-cc'))); renderCartax(); });
     });
+    $$('[data-pk-principal]').forEach(function (b) {
+      b.addEventListener('click', function () { setNum('pk-principal', Number(b.getAttribute('data-pk-principal'))); renderParking(); });
+    });
+    $$('[data-al-days]').forEach(function (b) {
+      b.addEventListener('click', function () { setNum('al-days', Number(b.getAttribute('data-al-days'))); renderAnnualLeave(); });
+    });
+    $$('[data-sv-days]').forEach(function (b) {
+      b.addEventListener('click', function () { setNum('sv-days', Number(b.getAttribute('data-sv-days'))); renderSeverance(); });
+    });
 
     // 초기화
     $('#pay-reset').addEventListener('click', function () { resetForm('pay-form'); renderPay(); });
     $('#ye-reset').addEventListener('click', function () { resetForm('ye-form'); renderYearend(); });
     $('#mc-reset').addEventListener('click', function () { resetForm('mc-form'); renderModucard(); });
     $('#ct-reset').addEventListener('click', function () { resetForm('ct-form'); renderCartax(); });
+    $('#pk-reset').addEventListener('click', function () { resetForm('pk-form'); renderParking(); });
+    $('#al-reset').addEventListener('click', function () { resetForm('al-form'); renderAnnualLeave(); });
+    $('#sv-reset').addEventListener('click', function () { resetForm('sv-form'); renderSeverance(); });
+    $('#ue-reset').addEventListener('click', function () { resetForm('ue-form'); renderUnemployment(); });
 
     // 폼 제출 방지
     $$('form').forEach(function (f) {
@@ -554,6 +944,7 @@
     var hash = (location.hash || '').replace('#', '');
     renderAll();
     activateTab(TABS.indexOf(hash) !== -1 ? hash : 'pay', { hash: false });
+    activateSub('annual');
 
     window.addEventListener('hashchange', function () {
       var h = (location.hash || '').replace('#', '');

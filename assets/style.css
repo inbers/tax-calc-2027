@@ -1,5 +1,5 @@
 /* ============================================================
-   2027 월급·절세·교통비 4종 통합 계산기
+   2027 월급·절세·재테크 6종 통합 계산기
    순수 CSS · 외부 폰트/CDN 없음 · 모바일 우선 반응형
    ============================================================ */
 :root {
@@ -1162,6 +1162,88 @@ details.more .more-body {
   font-weight: 800;
 }
 
+/* ---------- 연차·퇴직금·실업급여 서브탭 ---------- */
+.subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: #eef2f8;
+  border-radius: 14px;
+}
+
+.subtab {
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  padding: 11px 8px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.subtab:hover {
+  color: var(--ink);
+}
+
+.subtab:focus-visible {
+  outline: 3px solid rgba(30, 78, 140, 0.35);
+  outline-offset: 1px;
+}
+
+.subtab[aria-selected="true"] {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 2px 10px rgba(20, 33, 61, 0.13);
+}
+
+/* ---------- 추천 배치 강조 · 모의 계산 안내 ---------- */
+.pk-picks .row.win {
+  margin: 2px 0;
+  padding: 10px 11px;
+  border: 1.5px solid #8fd3c8;
+  border-radius: 12px;
+  background: var(--teal-soft);
+  border-bottom: 1.5px solid #8fd3c8;
+}
+
+.pk-picks .row.win .k::before {
+  content: "✓ 추천 · ";
+  color: var(--teal-dark);
+  font-weight: 800;
+}
+
+.pk-picks .row.win .k {
+  color: #0b4f49;
+  font-weight: 700;
+}
+
+.pk-picks .row.win .v {
+  color: var(--teal-dark);
+  font-size: 16px;
+}
+
+.row .v.good {
+  color: var(--teal-dark);
+}
+
+.row .v.bad {
+  color: var(--rose);
+}
+
+.footnote.mode-note {
+  margin-top: 2px;
+  padding: 9px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
 /* ---------- 콜아웃 ---------- */
 .notes {
   display: grid;
@@ -1772,6 +1854,98 @@ details.more .more-body {
 
   .t-short {
     display: inline;
+  }
+}
+
+@media (max-width: 1120px) {
+  .tabs {
+    overflow-x: visible;
+  }
+
+  .tab {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 7px;
+    padding: 9px 8px;
+  }
+
+  .t-long {
+    display: none;
+  }
+
+  .t-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 720px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    overflow-x: visible;
+  }
+
+  .tab {
+    flex: none;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 2px 6px;
+    border-radius: 11px;
+    text-align: center;
+  }
+
+  .tab-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  .tab-text {
+    align-items: center;
+    width: 100%;
+  }
+
+  .tab-text strong {
+    font-size: 10.5px;
+    letter-spacing: -0.05em;
+  }
+
+  .tab-text small {
+    display: none;
+  }
+
+  .t-long {
+    display: none;
+  }
+
+  .t-short {
+    display: inline;
+  }
+
+  .subtabs {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .subtab {
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .tab-text strong {
+    font-size: 10px;
+    letter-spacing: -0.06em;
+  }
+
+  .subtabs {
+    grid-template-columns: 1fr;
   }
 }
 
